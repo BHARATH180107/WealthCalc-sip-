@@ -1,0 +1,20 @@
+{
+    "name": "wealth-calculator-backend",
+    "version": "1.0.0",
+    "description": "Node.js Express API backend for Wealth Calculator — SIP calculations, AI proxy, and user data",
+    "main": "server.js",
+    "scripts": {
+        "start": "node server.js",
+        "dev": "node --watch server.js"
+    },
+    "dependencies": {
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.7",
+        "express": "^4.21.2",
+        "mysql2": "^3.12.0",
+        "uuid": "^11.1.0"
+    },
+    "engines": {
+        "node": ">=22.0.0"
+    }
+}

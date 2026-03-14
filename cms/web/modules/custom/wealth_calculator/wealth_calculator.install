@@ -1,0 +1,222 @@
+<?php
+
+/**
+ * @file
+ * Install, update, and uninstall functions for the Wealth Calculator module.
+ */
+
+use Drupal\node\Entity\NodeType;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\field\Entity\FieldConfig;
+
+/**
+ * Implements hook_install().
+ * Creates content types and fields for the Wealth Calculator.
+ */
+function wealth_calculator_install() {
+  // Create Educational Card content type
+  _wealth_calculator_create_educational_card_type();
+  
+  // Create Disclaimer content type
+  _wealth_calculator_create_disclaimer_type();
+  
+  // Create Calculator Config content type
+  _wealth_calculator_create_config_type();
+  
+  \Drupal::messenger()->addMessage(t('Wealth Calculator content types have been created.'));
+}
+
+/**
+ * Creates the Educational Card content type with fields.
+ */
+function _wealth_calculator_create_educational_card_type() {
+  // Create content type
+  if (!NodeType::load('educational_card')) {
+    $type = NodeType::create([
+      'type' => 'educational_card',
+      'name' => 'Educational Card',
+      'description' => 'Educational content cards for the SIP calculator investor education section.',
+    ]);
+    $type->save();
+  }
+
+  // Field: Icon (emoji or icon class)
+  if (!FieldStorageConfig::loadByName('node', 'field_icon')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_icon',
+      'entity_type' => 'node',
+      'type' => 'string',
+      'cardinality' => 1,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'educational_card', 'field_icon')) {
+    FieldConfig::create([
+      'field_name' => 'field_icon',
+      'entity_type' => 'node',
+      'bundle' => 'educational_card',
+      'label' => 'Icon',
+      'description' => 'Emoji or icon identifier for the card.',
+      'required' => TRUE,
+    ])->save();
+  }
+
+  // Field: Body text
+  if (!FieldStorageConfig::loadByName('node', 'field_body')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_body',
+      'entity_type' => 'node',
+      'type' => 'text_long',
+      'cardinality' => 1,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'educational_card', 'field_body')) {
+    FieldConfig::create([
+      'field_name' => 'field_body',
+      'entity_type' => 'node',
+      'bundle' => 'educational_card',
+      'label' => 'Body',
+      'description' => 'The main content of the educational card.',
+      'required' => TRUE,
+    ])->save();
+  }
+
+  // Field: Sort order
+  if (!FieldStorageConfig::loadByName('node', 'field_sort_order')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_sort_order',
+      'entity_type' => 'node',
+      'type' => 'integer',
+      'cardinality' => 1,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'educational_card', 'field_sort_order')) {
+    FieldConfig::create([
+      'field_name' => 'field_sort_order',
+      'entity_type' => 'node',
+      'bundle' => 'educational_card',
+      'label' => 'Sort Order',
+      'description' => 'Display order for the cards.',
+      'required' => FALSE,
+    ])->save();
+  }
+}
+
+/**
+ * Creates the Disclaimer content type with fields.
+ */
+function _wealth_calculator_create_disclaimer_type() {
+  if (!NodeType::load('disclaimer')) {
+    $type = NodeType::create([
+      'type' => 'disclaimer',
+      'name' => 'Disclaimer',
+      'description' => 'Mandatory disclaimers for HDFC Mutual Fund compliance.',
+    ]);
+    $type->save();
+  }
+
+  // Reuse field_body if already created
+  if (!FieldConfig::loadByName('node', 'disclaimer', 'field_body')) {
+    FieldConfig::create([
+      'field_name' => 'field_body',
+      'entity_type' => 'node',
+      'bundle' => 'disclaimer',
+      'label' => 'Disclaimer Text',
+      'description' => 'The full disclaimer content.',
+      'required' => TRUE,
+    ])->save();
+  }
+
+  // Field: Active status
+  if (!FieldStorageConfig::loadByName('node', 'field_active')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_active',
+      'entity_type' => 'node',
+      'type' => 'boolean',
+      'cardinality' => 1,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'disclaimer', 'field_active')) {
+    FieldConfig::create([
+      'field_name' => 'field_active',
+      'entity_type' => 'node',
+      'bundle' => 'disclaimer',
+      'label' => 'Active',
+      'description' => 'Whether this disclaimer is currently active.',
+      'required' => FALSE,
+      'default_value' => [['value' => 1]],
+    ])->save();
+  }
+}
+
+/**
+ * Creates the Calculator Config content type.
+ */
+function _wealth_calculator_create_config_type() {
+  if (!NodeType::load('calculator_config')) {
+    $type = NodeType::create([
+      'type' => 'calculator_config',
+      'name' => 'Calculator Configuration',
+      'description' => 'Key-value configuration settings for the calculator.',
+    ]);
+    $type->save();
+  }
+
+  // Field: Config Key
+  if (!FieldStorageConfig::loadByName('node', 'field_config_key')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_config_key',
+      'entity_type' => 'node',
+      'type' => 'string',
+      'cardinality' => 1,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'calculator_config', 'field_config_key')) {
+    FieldConfig::create([
+      'field_name' => 'field_config_key',
+      'entity_type' => 'node',
+      'bundle' => 'calculator_config',
+      'label' => 'Configuration Key',
+      'required' => TRUE,
+    ])->save();
+  }
+
+  // Field: Config Value
+  if (!FieldStorageConfig::loadByName('node', 'field_config_value')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_config_value',
+      'entity_type' => 'node',
+      'type' => 'text_long',
+      'cardinality' => 1,
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'calculator_config', 'field_config_value')) {
+    FieldConfig::create([
+      'field_name' => 'field_config_value',
+      'entity_type' => 'node',
+      'bundle' => 'calculator_config',
+      'label' => 'Configuration Value',
+      'required' => TRUE,
+    ])->save();
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ */
+function wealth_calculator_uninstall() {
+  // Delete all nodes of our content types
+  $types = ['educational_card', 'disclaimer', 'calculator_config'];
+  foreach ($types as $type) {
+    $nids = \Drupal::entityQuery('node')
+      ->condition('type', $type)
+      ->accessCheck(FALSE)
+      ->execute();
+    if (!empty($nids)) {
+      $storage = \Drupal::entityTypeManager()->getStorage('node');
+      $nodes = $storage->loadMultiple($nids);
+      $storage->delete($nodes);
+    }
+  }
+  
+  \Drupal::messenger()->addMessage(t('Wealth Calculator content has been removed.'));
+}

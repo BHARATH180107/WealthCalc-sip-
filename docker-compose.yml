@@ -1,0 +1,64 @@
+# Docker Compose for Wealth Calculator
+# Provides MySQL database and optional PHP/Drupal services
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: wealth-calc-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-wealthcalc2024}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-wealth_calculator}
+      MYSQL_USER: ${MYSQL_USER:-wealth_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-wealth_pass}
+    ports:
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/config/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Drupal CMS (PHP 8.1)
+  drupal:
+    image: drupal:10-php8.1-apache
+    container_name: wealth-calc-drupal
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "${CMS_PORT:-8080}:80"
+    volumes:
+      - drupal_data:/var/www/html
+      - ./cms/web/modules/custom:/var/www/html/modules/custom
+    environment:
+      DRUPAL_DB_HOST: mysql
+      DRUPAL_DB_PORT: 3306
+      DRUPAL_DB_NAME: ${MYSQL_DATABASE:-wealth_calculator}
+      DRUPAL_DB_USER: ${MYSQL_USER:-wealth_user}
+      DRUPAL_DB_PASSWORD: ${MYSQL_PASSWORD:-wealth_pass}
+
+  # phpMyAdmin (optional — for database management)
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: wealth-calc-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-wealthcalc2024}
+    profiles:
+      - tools
+
+volumes:
+  mysql_data:
+  drupal_data:

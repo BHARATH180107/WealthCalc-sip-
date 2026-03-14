@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * @file
+ * Primary module hooks for Wealth Calculator module.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function wealth_calculator_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.wealth_calculator':
+      $output = '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('The Wealth Calculator module provides content types and configurations for the SIP & Step-Up SIP Calculator web application.') . '</p>';
+      $output .= '<h3>' . t('Content Types') . '</h3>';
+      $output .= '<ul>';
+      $output .= '<li>' . t('<strong>Educational Card:</strong> Cards displayed in the "Learn SIP" tab with educational content about SIPs.') . '</li>';
+      $output .= '<li>' . t('<strong>Disclaimer:</strong> HDFC Mutual Fund mandatory disclaimers.') . '</li>';
+      $output .= '<li>' . t('<strong>Calculator Configuration:</strong> Key-value pairs for calculator settings.') . '</li>';
+      $output .= '</ul>';
+      $output .= '<h3>' . t('API Access') . '</h3>';
+      $output .= '<p>' . t('Content is exposed via JSON:API at <code>/jsonapi/node/{content_type}</code> for headless consumption by the Next.js frontend.') . '</p>';
+      return $output;
+  }
+}

@@ -1,0 +1,32 @@
+{
+    "name": "wealth-calculator/cms",
+    "description": "Drupal 10 CMS for Wealth Calculator — headless content management",
+    "type": "project",
+    "license": "proprietary",
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "require": {
+        "drupal/recommended-project": "^10.5",
+        "drupal/core-recommended": "^10.5",
+        "drupal/core-composer-scaffold": "^10.5",
+        "drupal/jsonapi_extras": "^3.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "drupal/core-composer-scaffold": true,
+            "drupal/core-project-message": true
+        }
+    },
+    "extra": {
+        "drupal-scaffold": {
+            "locations": {
+                "web-root": "web/"
+            }
+        }
+    },
+    "scripts": {
+        "post-install-cmd": [
+            "@php -r \"echo 'Run: php web/core/scripts/drupal install standard' to install Drupal\\n\";"
+        ]
+    }
+}

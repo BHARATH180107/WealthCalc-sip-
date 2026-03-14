@@ -1,0 +1,10 @@
+name: Wealth Calculator
+type: module
+description: 'Custom Drupal module providing content types and API endpoints for the Wealth Calculator application.'
+core_version_requirement: ^10
+package: Custom
+dependencies:
+  - drupal:node
+  - drupal:jsonapi
+  - drupal:rest
+  - drupal:serialization
